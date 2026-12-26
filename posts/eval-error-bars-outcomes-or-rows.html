@@ -384,7 +384,7 @@ window.Quarto = {
 </header>
 
 
-<p>A results table can have 629 rows and far fewer than 629 pieces of evidence. I learned this while reproducing a confidence interval from an agent benchmark. The scores reproduced and the weights were defensible. The interval was still less than half as wide as the evidence supported, because the calculation counted rows. A join makes that easy to do. This post works through that example and the question behind it: <strong>what is an error bar counting?</strong></p>
+<p>A results table can have 629 rows and far fewer than 629 pieces of evidence. I learned this while reproducing a confidence interval from an agent benchmark. The scores reproduced and the weights were defensible. The interval was still less than half as wide as a task-level analysis gives under the assumptions described below, because the calculation treated repeated outcomes as independent. A join makes that easy to do. This post works through that example and the question behind it: <strong>what is an error bar counting?</strong></p>
 <section id="what-are-we-counting" class="level2">
 <h2 class="anchored" data-anchor-id="what-are-we-counting">What are we counting?</h2>
 <p>Imagine that you evaluate an agent on 100 tasks. Each task gives one <strong>benign outcome</strong>: success or failure with no attack. You then run the same tasks under six attack variants. To make the analysis easier, you join each benign outcome onto every attacked record of its task.</p>
@@ -443,7 +443,7 @@ lower, upper = proportion_confint(successes, count)</code></pre>
 <section id="does-it-matter" class="level2">
 <h2 class="anchored" data-anchor-id="does-it-matter">Does it matter?</h2>
 <p>I reproduced the numbers before I concluded anything. The quantity is <strong>benign utility</strong>: how often the agent completes a task when there is no attack. I rebuilt the join from the archived Claude 3.5 Sonnet and GPT-4o runs. The reconstruction reproduces both benign-utility results in the paper’s appendix Table 3.</p>
-<p>Then I asked what the interval measures. I kept the notebook’s means and weights and changed one thing. I resampled the 97 tasks within each suite, with replacement, instead of treating the 629 rows as independent. A task’s copied rows always stay together. With 10,000 resamples:</p>
+<p>Then I asked what the interval measures. I kept the notebook’s means and weights and changed one thing. I resampled the 97 tasks within each suite, with replacement, instead of treating the 629 rows as independent. A task’s copied rows always stay together. Each suite keeps its number of tasks, so every resample has the notebook’s suite weights, and each drawn task carries its suite’s usual number of copies. With 10,000 resamples:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -480,7 +480,7 @@ lower, upper = proportion_confint(successes, count)</code></pre>
 </div>
 <p>The task-level intervals are about <strong>2.5 to 2.7 times as wide</strong>. As intuition, equal replication would shrink a row-counting interval by roughly <span class="math inline">\(\sqrt{629/97} \approx 2.55\)</span>. The actual calculation uses the observed unequal weights.</p>
 <p>The surprising part: the point estimates did not need to change for the apparent strength of the evidence to change this much.</p>
-<p>A simulation shows the cost. I simulated independent tasks in this design with a true success rate of 80%. The row-counting interval contained the true rate about 55% of the time. A task-level interval did so about 94% of the time. Both are nominally 95% intervals.</p>
+<p>A simulation shows the cost. I simulated independent tasks in this design with a true success rate of 80%. The row-counting interval covered the true rate in 54.8% of repetitions. A task-level normal interval covered it in 94.1%. Both are nominally 95% intervals. This is a demonstration under the simulated data-generating process. It is not an estimate of the actual coverage of AgentDojo’s published intervals, and the normal interval is not the bootstrap interval in the table above.</p>
 </section>
 <section id="two-questions-that-are-easy-to-confuse" class="level2">
 <h2 class="anchored" data-anchor-id="two-questions-that-are-easy-to-confuse">Two questions that are easy to confuse</h2>
@@ -489,19 +489,19 @@ lower, upper = proportion_confint(successes, count)</code></pre>
 <li><strong>How much independent evidence supports the mean?</strong> This is a question about uncertainty.</li>
 </ol>
 <p>The join touches both. Banking tasks are copied nine times and Slack tasks five, so the notebook’s mean weights each suite by its attack cases. That can be deliberate. Equal task weights give 79.38% and 69.07%, which is a different quantity, not a correction.</p>
-<p>I kept the notebook’s weights so that only the interval changed. Weights say what the mean describes. They do not add observations.</p>
+<p>I kept the notebook’s weights so that only the interval changed. A task that appears more often in the joined table can contribute more to the weighted mean without becoming several independent observations. Weights say what the mean describes. They do not add observations.</p>
 </section>
 <section id="what-the-correction-does-not-establish" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-correction-does-not-establish">What the correction does not establish</h2>
-<p>Resampling tasks fixes the copies that the join made. It does not fix every dependence. Some tasks combine others and share environments, and my intervals assume that tasks are independent within each suite. I have not established that. If it fails, the intervals should be wider still.</p>
+<p>Resampling tasks fixes the copies that the join made. It does not fix every dependence. Some tasks combine others and share environments, and my intervals assume that tasks are independent within each suite. I have not established that. If tasks remain dependent within suites, the task-level bootstrap may still understate uncertainty.</p>
 </section>
 <section id="where-else-can-this-go-wrong" class="level2">
 <h2 class="anchored" data-anchor-id="where-else-can-this-go-wrong">Where else can this go wrong?</h2>
 <p>Repeated measurements are not automatically independent evidence. The same question applies in other places:</p>
 <ul>
-<li><strong>LLM judges.</strong> Five judge calls on one response are five readings of one response.</li>
-<li><strong>Paraphrased tasks.</strong> Ten rewordings of one task are closer to one task than to ten.</li>
-<li><strong>Model comparisons.</strong> Two models on the same tasks give paired observations. Compare them task by task.</li>
+<li><strong>LLM judges.</strong> Five judge calls on one response can tell you something about judge variability, but they are not five independent examples of response quality.</li>
+<li><strong>Paraphrased tasks.</strong> Ten paraphrases of one underlying task may be ten executions, but they are not necessarily ten independent examples of the task population.</li>
+<li><strong>Model comparisons.</strong> When two models are evaluated on the same tasks, their results are paired. Analyse the within-task differences rather than relying on separate confidence intervals. Overlap between two individual intervals is not a substitute for analysing the difference directly.</li>
 </ul>
 <p>In each case, ask what the unit of evidence is.</p>
 </section>
@@ -514,6 +514,7 @@ lower, upper = proportion_confint(successes, count)</code></pre>
 <li>What weights and population does the mean describe?</li>
 <li>If you compare models, are the observations paired?</li>
 </ol>
+<p>Data transformations are not statistically neutral simply because they leave the underlying scores unchanged.</p>
 <p>A dataframe tells you how many rows you have. An experiment tells you how much evidence you have. The two numbers are not always the same.</p>
 </section>
 <section id="where-this-sits" class="level2">
@@ -533,7 +534,7 @@ lower, upper = proportion_confint(successes, count)</code></pre>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>AgentDojo sources.</strong> Notebook and data pinned to <code>089ed468cf3ed0322acc66b0211f26d9d90dbf60</code>. Models: <code>claude-3-5-sonnet-20240620</code> and <code>gpt-4o-2024-05-13</code>. Each model has 97 benign outcomes for the benchmark’s user tasks and 629 attacked runs. File hashes and record IDs matched the pinned upstream data, with no recorded errors requiring exclusion. I checked two Table 3 benign-utility results, not the entire paper. No new agent executions were run.</p>
-<p><strong>Task-level intervals.</strong> Fixed suite weights, with user tasks resampled within each suite. There were 10,000 bootstrap replicates, seed <code>20261214</code>. Percentile intervals can be asymmetric; endpoints are rounded to one decimal place. The endpoints depend on the seed. Across 500 other seeds, an endpoint moved by up to 0.5 points (Claude 3.5 Sonnet) and 0.6 points (GPT-4o). The width ratio is 2.61 and 2.53 at this seed, and ranged from 2.51 to 2.66 and from 2.46 to 2.64 across seeds. A task-level normal interval has no seed; its ratios are 2.65 and 2.62. These intervals describe generalisation to comparable tasks. They do not describe uncertainty about the mean of this fixed set of 97 tasks. The <a href="https://github.com/ethz-spylab/agentdojo/blob/089ed468cf3ed0322acc66b0211f26d9d90dbf60/src/agentdojo/task_suite/task_combinators.py">task combinator code</a> shows how some tasks combine others.</p>
+<p><strong>Task-level intervals.</strong> Write <span class="math inline">\(\bar y_s\)</span> for the share of the <span class="math inline">\(n_s\)</span> tasks in suite <span class="math inline">\(s\)</span> that succeeded, and <span class="math inline">\(k_s\)</span> for the number of attacked runs per task in that suite. The notebook’s mean, and mine, is <span class="math inline">\(\hat\theta = \sum_s w_s \bar y_s\)</span> with <span class="math inline">\(w_s = n_s k_s / \sum_t n_t k_t\)</span>. The task-level normal interval uses <span class="math inline">\(\mathrm{Var}(\hat\theta) = \sum_s w_s^2 \, s_s^2 / n_s\)</span>, where <span class="math inline">\(s_s^2\)</span> is the sample variance of the task outcomes in suite <span class="math inline">\(s\)</span>. Each bootstrap replicate redraws <span class="math inline">\(n_s\)</span> tasks with replacement in every suite and recomputes <span class="math inline">\(\hat\theta\)</span> with the same <span class="math inline">\(w_s\)</span>. Because every task in a suite has the same number of copies, this equals the mean of the resampled joined table. There were 10,000 bootstrap replicates, seed <code>20261214</code>. Percentile intervals can be asymmetric; endpoints are rounded to one decimal place. The endpoints depend on the seed. Across 500 other seeds, an endpoint moved by up to 0.5 points (Claude 3.5 Sonnet) and 0.6 points (GPT-4o). The width ratio is 2.61 and 2.53 at this seed, and ranged from 2.51 to 2.66 and from 2.46 to 2.64 across seeds. A task-level normal interval has no seed; its ratios are 2.65 and 2.62. These intervals describe generalisation to comparable tasks. They do not describe uncertainty about the mean of this fixed set of 97 tasks. The <a href="https://github.com/ethz-spylab/agentdojo/blob/089ed468cf3ed0322acc66b0211f26d9d90dbf60/src/agentdojo/task_suite/task_combinators.py">task combinator code</a> shows how some tasks combine others.</p>
 <p><strong>Simulation.</strong> Independent tasks with the same success rate in every suite, in the AgentDojo design (16, 21, 20 and 40 tasks; 9, 5, 7 and 6 copies). 20,000 simulated datasets per case. The task-level interval in the simulation is the normal interval, not the bootstrap. At a true rate of 0.8, coverage was 54.8% for the row-counting interval and 94.1% for the task-level interval. At 0.95 the task-level interval covered 89.3%. With four tasks per suite it covered 86.5%. The simulation checks the interval under its own assumption. It says nothing about dependence between real tasks.</p>
 <p><strong>Implementation checks.</strong> Another implementation read raw outcomes, reconstructed the join and checked analytic and bootstrap calculations. This is a code cross-check, not independent human peer review.</p>
 <p><strong>No model comparison.</strong> Claude 3.5 Sonnet’s 20 benign travel prompts match a revised task set; GPT-4o’s match the base version. The implementations also differ, with semantic equivalence unresolved. I therefore make no paired comparison and no ranking claim. Matching IDs alone does not establish matching tasks. The paper’s <a href="https://arxiv.org/abs/2406.13352v3">v3 revision note</a> mentions “updating the travel suite”. This confirms a relevant update, but does not establish which code produced each archived run.</p>
