@@ -10,7 +10,7 @@ A results table can have 629 rows and far fewer than 629 pieces of evidence. I l
 
 ## What are we counting?
 
-Imagine that you evaluate an agent on 100 tasks. Each task gives one *benign outcome*: success or failure with no attack. You then run the same tasks under six attack variants. To make the analysis easier, you join each benign outcome onto every attacked record of its task.
+Imagine that you evaluate an agent on 100 tasks. Each task gives one **benign outcome**: success or failure with no attack. You then run the same tasks under six attack variants. To make the analysis easier, you join each benign outcome onto every attacked record of its task.
 
 The table now has 600 rows. You have not run 600 benign experiments. You have run 100.
 
@@ -46,7 +46,7 @@ The helper uses the default normal, or Wald, interval. A Wilson interval would n
 
 ## Does it matter?
 
-I reproduced the numbers before I concluded anything. The quantity is *benign utility*: how often the agent completes a task when there is no attack. I rebuilt the join from the archived Claude 3.5 Sonnet and GPT-4o runs. The reconstruction reproduces both benign-utility results in the paper's appendix Table 3.
+I reproduced the numbers before I concluded anything. The quantity is **benign utility**: how often the agent completes a task when there is no attack. I rebuilt the join from the archived Claude 3.5 Sonnet and GPT-4o runs. The reconstruction reproduces both benign-utility results in the paper's appendix Table 3.
 
 Then I asked what the interval measures. I kept the notebook's means and weights and changed one thing. I resampled the 97 tasks within each suite, with replacement, instead of treating the 629 rows as independent. A task's copied rows always stay together. With 10,000 resamples:
 
