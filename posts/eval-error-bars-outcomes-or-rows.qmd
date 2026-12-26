@@ -4,6 +4,9 @@ subtitle: "What a benchmark analysis taught me about independent evidence"
 description: "A join can turn 97 outcomes into 629 rows. A worked example from AgentDojo shows why the number of rows is not the amount of evidence."
 date: 2026-12-26
 categories: [evals, statistics, measurement-validity]
+cb_number: "A 95% interval computed from 629 rows."
+cb_check: "Which rows were new executions."
+cb_found: "The 629 rows hold 97 independent outcomes. Counting tasks gives an interval about 2.5 to 2.7 times as wide, under the assumptions the post states."
 ---
 
 A results table can have 629 rows and far fewer than 629 pieces of evidence. I learned this while reproducing a confidence interval from an agent benchmark. The scores reproduced and the weights were defensible. The interval was still less than half as wide as a task-level analysis gives under the assumptions described below, because the calculation treated repeated outcomes as independent. A join makes that easy to do. This post works through that example and the question behind it: **what is an error bar counting?**
@@ -61,7 +64,7 @@ Then I asked what the interval measures. I kept the notebook's means and weights
 Means and weights stay unchanged. Solid lines and circles show notebook intervals. Dashed lines and squares show task-bootstrap intervals. These describe individual models, not their difference.
 :::
 
-The task-level intervals are about **2.5 to 2.7 times as wide**. As intuition, equal replication would shrink a row-counting interval by roughly $\sqrt{629/97} \approx 2.55$. The actual calculation uses the observed unequal weights.
+The task-level intervals are about **2.5 to 2.7 times as wide**. As intuition, equal replication would shrink a row-counting interval by roughly 2.55, the square root of 629 divided by 97. The actual calculation uses the observed unequal weights.
 
 The surprising part: the point estimates did not need to change for the apparent strength of the evidence to change this much.
 
@@ -108,12 +111,24 @@ Distinct runs can also be dependent. AgentDojo's attacked runs share user tasks 
 
 Code, tests and the score-only inputs are in the [benign-intervals directory](https://github.com/raina-sid/inspect-evals-uncertainty/tree/main/benign-intervals). I reported the notebook calculation as [AgentDojo issue #278](https://github.com/ethz-spylab/agentdojo/issues/278). The habit behind this check, re-deriving a reported figure from the raw outputs, is in [How I evaluate evaluations](../method.qmd). If you think I have this wrong, I would like to know.
 
+::: {.content-visible when-format="llms-txt"}
+**Methods and credit**
+:::
+
 ::: {.callout-note collapse="true"}
 ## Methods and credit
 
 **AgentDojo sources.** Notebook and data pinned to `089ed468cf3ed0322acc66b0211f26d9d90dbf60`. Models: `claude-3-5-sonnet-20240620` and `gpt-4o-2024-05-13`. Each model has 97 benign outcomes for the benchmark's user tasks and 629 attacked runs. File hashes and record IDs matched the pinned upstream data, with no recorded errors requiring exclusion. I checked two Table 3 benign-utility results, not the entire paper. No new agent executions were run.
 
-**Task-level intervals.** Write $\bar y_s$ for the share of the $n_s$ tasks in suite $s$ that succeeded, and $k_s$ for the number of attacked runs per task in that suite. The notebook's mean, and mine, is $\hat\theta = \sum_s w_s \bar y_s$ with $w_s = n_s k_s / \sum_t n_t k_t$. The task-level normal interval uses $\mathrm{Var}(\hat\theta) = \sum_s w_s^2 \, s_s^2 / n_s$, where $s_s^2$ is the sample variance of the task outcomes in suite $s$. Each bootstrap replicate redraws $n_s$ tasks with replacement in every suite and recomputes $\hat\theta$ with the same $w_s$. Because every task in a suite has the same number of copies, this equals the mean of the resampled joined table. There were 10,000 bootstrap replicates, seed `20261214`. Percentile intervals can be asymmetric; endpoints are rounded to one decimal place. The endpoints depend on the seed. Across 500 other seeds, an endpoint moved by up to 0.5 points (Claude 3.5 Sonnet) and 0.6 points (GPT-4o). The width ratio is 2.61 and 2.53 at this seed, and ranged from 2.51 to 2.66 and from 2.46 to 2.64 across seeds. A task-level normal interval has no seed; its ratios are 2.65 and 2.62. These intervals describe generalisation to comparable tasks. They do not describe uncertainty about the mean of this fixed set of 97 tasks. The [task combinator code](https://github.com/ethz-spylab/agentdojo/blob/089ed468cf3ed0322acc66b0211f26d9d90dbf60/src/agentdojo/task_suite/task_combinators.py) shows how some tasks combine others.
+::: {.content-hidden when-format="llms-txt"}
+**Estimator.** Write $\bar y_s$ for the share of the $n_s$ tasks in suite $s$ that succeeded, and $k_s$ for the number of attacked runs per task in that suite. The notebook's mean, and mine, is $\hat\theta = \sum_s w_s \bar y_s$ with $w_s = n_s k_s / \sum_t n_t k_t$. The task-level normal interval uses $\mathrm{Var}(\hat\theta) = \sum_s w_s^2 \, s_s^2 / n_s$, where $s_s^2$ is the sample variance of the task outcomes in suite $s$. Each bootstrap replicate redraws $n_s$ tasks with replacement in every suite and recomputes $\hat\theta$ with the same $w_s$. Because every task in a suite has the same number of copies, this equals the mean of the resampled joined table.
+:::
+
+::: {.content-visible when-format="llms-txt"}
+**Estimator.** Let ybar_s be the share of the n_s tasks in suite s that succeeded, and k_s the number of attacked runs per task in that suite. The notebook's mean, and mine, is theta = sum over suites s of w_s · ybar_s, with w_s = n_s · k_s / (sum over suites t of n_t · k_t). The task-level normal interval uses Var(theta) = sum over suites s of w_s^2 · s_s^2 / n_s, where s_s^2 is the sample variance of the task outcomes in suite s. Each bootstrap replicate redraws n_s tasks with replacement in every suite and recomputes theta with the same w_s. Because every task in a suite has the same number of copies, this equals the mean of the resampled joined table.
+:::
+
+**Task-level intervals.** There were 10,000 bootstrap replicates, seed `20261214`. Percentile intervals can be asymmetric; endpoints are rounded to one decimal place. The endpoints depend on the seed. Across 500 other seeds, an endpoint moved by up to 0.5 points (Claude 3.5 Sonnet) and 0.6 points (GPT-4o). The width ratio is 2.61 and 2.53 at this seed, and ranged from 2.51 to 2.66 and from 2.46 to 2.64 across seeds. A task-level normal interval has no seed; its ratios are 2.65 and 2.62. These intervals describe generalisation to comparable tasks. They do not describe uncertainty about the mean of this fixed set of 97 tasks. The [task combinator code](https://github.com/ethz-spylab/agentdojo/blob/089ed468cf3ed0322acc66b0211f26d9d90dbf60/src/agentdojo/task_suite/task_combinators.py) shows how some tasks combine others.
 
 **Simulation.** Independent tasks with the same success rate in every suite, in the AgentDojo design (16, 21, 20 and 40 tasks; 9, 5, 7 and 6 copies). 20,000 simulated datasets per case. The task-level interval in the simulation is the normal interval, not the bootstrap. At a true rate of 0.8, coverage was 54.8% for the row-counting interval and 94.1% for the task-level interval. At 0.95 the task-level interval covered 89.3%. With four tasks per suite it covered 86.5%. The simulation checks the interval under its own assumption. It says nothing about dependence between real tasks.
 

@@ -10,5 +10,5 @@ page-layout: full
 toc: false
 ---
 
-Everything, newest first. The three-part framing is on the [home page](index.qmd), and the method they
-share is in [How I evaluate evaluations](method.qmd).
+Everything, newest first. The method these studies share, and one way to sort them, is in
+[How I evaluate evaluations](method.qmd).

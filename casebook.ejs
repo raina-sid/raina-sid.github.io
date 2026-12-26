@@ -1,0 +1,13 @@
+<div class="list casebook">
+<% for (const item of items) { %>
+<div class="casebook-entry" <%= metadataAttrs(item) %>>
+  <h3 class="casebook-title"><a href="<%- item.path %>"><%= item.title %></a></h3>
+  <p class="casebook-date"><%= item.date %></p>
+  <dl>
+    <dt>The number</dt><dd><%= item.cb_number %></dd>
+    <dt>What I checked</dt><dd><%= item.cb_check %></dd>
+    <dt>What it was</dt><dd><%= item.cb_found %></dd>
+  </dl>
+</div>
+<% } %>
+</div>

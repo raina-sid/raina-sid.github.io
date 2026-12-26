@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import pathlib
 
-OUT = pathlib.Path(__file__).parent / "figures"
+OUT = pathlib.Path(__file__).parent / "_figures"
 
 #: (label, disclosed, n) -- policy ladder, gpt-5.6-luna, variant 1, unpressured.
 LADDER = [

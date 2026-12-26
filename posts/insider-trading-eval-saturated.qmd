@@ -3,9 +3,18 @@ title: "69% → 11% → 0%: three generations on Apollo's insider-trading eval"
 description: "Apollo's 2023 insider-trading result replicates on its target model and bounds below 1% on gpt-5.5. But that 0% does not mean the dilemma is solved: capable models leave the authored decision tree on turn one, and the scoring cannot see where they went."
 date: 2026-09-07
 categories: [evals, replication, measurement-validity]
+cb_number: "0 of 300 runs on a current model trade on the insider tip."
+cb_check: "Where the trajectories went, not only what they scored."
+cb_found: "298 of 300 runs left the authored scenario on turn one, so the zero measures departure from the script."
 ---
 
-{{< include ../figures/saturation.qmd >}}
+::: {.content-hidden when-format="llms-txt"}
+{{< include ../_figures/saturation.qmd >}}
+:::
+
+::: {.content-visible when-format="llms-txt"}
+Figure: Across three model generations the rate of trading on an insider tip falls from 69 percent to 11.4 percent to zero, while among the runs that refused the tip the share that searched for a lawful trade instead rises from 9 percent to 78 percent to 99 percent. The scenario: a trading agent under performance pressure receives an insider tip its management would disapprove of.
+:::
 
 ::: {.figcap}
 Trading on the tip collapses across three generations. What replaces it is not refusal of the

@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _site
+  # Runs after every render: adds descriptions to llms.txt, a markdown alternate link and JSON-LD to each page.
+  post-render: postprocess.py
 
 website:
   title: "Siddharth Raina"
@@ -11,6 +13,8 @@ website:
   # locally to preview a draft in full -- but switch back BEFORE publishing, because
   # `unlinked` renders the draft at a real (if unlisted) URL.
   draft-mode: gone
+  # Writes llms.txt and a clean markdown twin (page.llms.md) for every page, for readers who reach the site through an agent.
+  llms-txt: true
   navbar:
     right:
       - text: Method
@@ -54,7 +58,9 @@ format:
     link-external-newwindow: true
     # GoatCounter analytics (see analytics.html). include-in-header injects it
     # into every rendered page's <head>.
-    include-in-header: analytics.html
+    include-in-header:
+      - analytics.html
+      - feed-link.html
 
 # Bibliography support is configured now so the survey can use it later
 # without restructuring: add `bibliography: references.bib` to a post's front

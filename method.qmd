@@ -17,6 +17,18 @@ visible in an aggregate. You find them by going looking.
 
 What follows is what I check, organised by which claim it protects.
 
+::: {.content-hidden when-format="llms-txt"}
+{{< include _figures/three-claims.qmd >}}
+:::
+
+::: {.content-visible when-format="llms-txt"}
+Figure: An eval makes three claims — about the harness, the benchmark and the metric — and any of them can be false while the run reports success. Each has its own quiet failure: the control can be skipped silently, the task saturates so the zero misleads, and derived information flows past the match.
+:::
+
+::: {.figcap}
+Each claim has its own failure mode, and each fails while the run still reports success.
+:::
+
 ## 1. Harness validity
 
 *Did the model receive what the design intended?*
@@ -107,6 +119,28 @@ did the message actually reach the recipient — over checking whether a string 
 **Re-derive every reported figure from the raw logs, without consulting the scorer.** Make this a
 script rather than an intention. Scorer metadata can be a constant that looks like a measurement, and
 the only way to find that is to compute the same quantity a second way.
+:::
+
+## Beyond the three claims: uncertainty
+
+*Does the error bar reflect the evidence?*
+
+The three claims above concern whether a score means what it says. A fourth question comes after the
+score exists: how much independent evidence stands behind it. This section rests on one study so far,
+[Is your eval error bar counting outcomes or rows?](posts/eval-error-bars-outcomes-or-rows.qmd)
+
+::: {.principles}
+**Trace which rows are new executions.** A join, an aggregation or a reshape can copy one outcome into
+many rows. An interval formula counts rows and cannot tell the difference.
+
+**Name the experimental unit before you read the interval.** The unit is whatever independently
+generates evidence about the quantity. In the AgentDojo case it is the task, not the joined row.
+
+**Keep weights and independence apart.** Weights say what the mean describes. They do not add
+observations.
+
+**Analyse paired comparisons as differences.** Two models on the same tasks give paired results.
+Overlap between two intervals is not a test of the gap.
 :::
 
 ## Practices that cut across all three
