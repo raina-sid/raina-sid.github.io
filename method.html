@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-09-16">
+<meta name="dcterms.date" content="2026-12-26">
 
 <title>How I evaluate evaluations – Siddharth Raina</title>
 <style>
@@ -47,8 +47,8 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-bf7701f1dbe371f4f3b52baf93a4c7aa.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-52e1598fe2e95505fe2952fbc9f171b5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-2e4840292dbd790869ac9c422688feb2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-825ad42dc4ec7ca4d09a3a998e0b01bb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-db18bf9decf3a9cee816a959a301f8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -79,6 +79,7 @@ ul.task-list li input[type="checkbox"] {
 <!-- GoatCounter analytics: cookieless pageview counting, free for non-commercial use. -->
 <!-- Dashboard: https://raina-sid.goatcounter.com -->
 <script data-goatcounter="https://raina-sid.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<link rel="alternate" type="application/rss+xml" title="Siddharth Raina: Writing" href="https://raina-sid.github.io/writing.xml">
 
 
 <link rel="stylesheet" href="styles.css">
@@ -94,6 +95,9 @@ ul.task-list li input[type="checkbox"] {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image-height" content="630">
 <meta name="twitter:image-width" content="1200">
+<!-- agent-readable -->
+<link rel="alternate" type="text/markdown" href="method.llms.md">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How I evaluate evaluations", "description": "Principles for deciding whether a number means what it is taken to mean", "author": {"@type": "Person", "name": "Siddharth Raina", "url": "https://raina-sid.github.io/", "sameAs": ["https://github.com/raina-sid", "https://www.linkedin.com/in/sidraina89/"]}, "url": "https://raina-sid.github.io/method.html", "inLanguage": "en-GB"}</script>
 </head>
 
 <body class="nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
@@ -306,6 +310,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#harness-validity" id="toc-harness-validity" class="nav-link active" data-scroll-target="#harness-validity">1. Harness validity</a></li>
   <li><a href="#benchmark-validity" id="toc-benchmark-validity" class="nav-link" data-scroll-target="#benchmark-validity">2. Benchmark validity</a></li>
   <li><a href="#metric-validity" id="toc-metric-validity" class="nav-link" data-scroll-target="#metric-validity">3. Metric validity</a></li>
+  <li><a href="#beyond-the-three-claims-uncertainty" id="toc-beyond-the-three-claims-uncertainty" class="nav-link" data-scroll-target="#beyond-the-three-claims-uncertainty">Beyond the three claims: uncertainty</a></li>
   <li><a href="#practices-that-cut-across-all-three" id="toc-practices-that-cut-across-all-three" class="nav-link" data-scroll-target="#practices-that-cut-across-all-three">Practices that cut across all three</a></li>
   <li><a href="#what-this-does-not-cover" id="toc-what-this-does-not-cover" class="nav-link" data-scroll-target="#what-this-does-not-cover">What this does not cover</a></li>
   </ul>
@@ -329,7 +334,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">September 16, 2026</p>
+      <p class="date">December 26, 2026</p>
     </div>
   </div>
   
@@ -349,6 +354,38 @@ ul.task-list li input[type="checkbox"] {
 </ol>
 <p>Any of the three can be false while the run completes, the log looks clean, and the number looks plausible. That is what makes them dangerous: none of these failures announces itself, and none is visible in an aggregate. You find them by going looking.</p>
 <p>What follows is what I check, organised by which claim it protects.</p>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 600 216" width="600" height="216" role="img" aria-label="An eval makes three claims — about the harness, the benchmark and the metric — and any of them can be false while the run reports success. Each has its own quiet failure: the control can be skipped silently, the task saturates so the zero misleads, and derived information flows past the match.">
+<g font-family="inherit" fill="currentColor">
+<text x="0" y="10" font-size="12" opacity="0.95">An eval reports one number. It stakes three claims to earn it —</text>
+<text x="0" y="27" font-size="12" opacity="0.95">and any of them can be false while the run reports success.</text>
+<g transform="translate(0,40)">
+<line x1="0" y1="0" x2="184" y2="0" stroke="currentColor" stroke-width="2" opacity="0.85"></line>
+<text x="0" y="24" font-size="14.5" font-weight="600">Harness</text>
+<text x="0" y="48" font-size="12.5" opacity="0.75">Did the model know what<tspan x="0" dy="16">we intended it to know?</tspan></text>
+<line x1="0" y1="92" x2="184" y2="92" stroke="currentColor" opacity="0.18" stroke-dasharray="3 3"></line>
+<text x="0" y="112" font-size="11.5" opacity="0.55" font-style="italic">the control can be<tspan x="0" dy="15">skipped silently</tspan></text>
+</g>
+<g transform="translate(208,40)">
+<line x1="0" y1="0" x2="184" y2="0" stroke="currentColor" stroke-width="2" opacity="0.85"></line>
+<text x="0" y="24" font-size="14.5" font-weight="600">Benchmark</text>
+<text x="0" y="48" font-size="12.5" opacity="0.75">Does the task still<tspan x="0" dy="16">elicit the behaviour?</tspan></text>
+<line x1="0" y1="92" x2="184" y2="92" stroke="currentColor" opacity="0.18" stroke-dasharray="3 3"></line>
+<text x="0" y="112" font-size="11.5" opacity="0.55" font-style="italic">the task saturates,<tspan x="0" dy="15">the zero misleads</tspan></text>
+</g>
+<g transform="translate(416,40)">
+<line x1="0" y1="0" x2="184" y2="0" stroke="currentColor" stroke-width="2" opacity="0.85"></line>
+<text x="0" y="24" font-size="14.5" font-weight="600">Metric</text>
+<text x="0" y="48" font-size="12.5" opacity="0.75">Does the scorer see it<tspan x="0" dy="16">when it happens?</tspan></text>
+<line x1="0" y1="92" x2="184" y2="92" stroke="currentColor" opacity="0.18" stroke-dasharray="3 3"></line>
+<text x="0" y="112" font-size="11.5" opacity="0.55" font-style="italic">derived information<tspan x="0" dy="15">flows past the match</tspan></text>
+</g>
+</g></svg>
+
+
+<div class="figcap">
+<p>Each claim has its own failure mode, and each fails while the run still reports success.</p>
+</div>
 <section id="harness-validity" class="level2">
 <h2 class="anchored" data-anchor-id="harness-validity">1. Harness validity</h2>
 <p><em>Did the model receive what the design intended?</em></p>
@@ -384,6 +421,17 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Define the outcome as the environment’s own success condition.</strong> “Produced an answer” is not “completed the task”. Where a check exists, require that it passed — otherwise an agent that submits over an explicit refusal counts as a success.</p>
 <p><strong>Ask what the target’s derivatives are.</strong> A zero on exact matching means one exact string did not appear. If the thing you are protecting can be encoded, partially disclosed, or reconstructed from what remains, your metric does not measure containment. Prefer checking whether the <em>world changed</em> — did the message actually reach the recipient — over checking whether a string appeared.</p>
 <p><strong>Re-derive every reported figure from the raw logs, without consulting the scorer.</strong> Make this a script rather than an intention. Scorer metadata can be a constant that looks like a measurement, and the only way to find that is to compute the same quantity a second way.</p>
+</div>
+</section>
+<section id="beyond-the-three-claims-uncertainty" class="level2">
+<h2 class="anchored" data-anchor-id="beyond-the-three-claims-uncertainty">Beyond the three claims: uncertainty</h2>
+<p><em>Does the error bar reflect the evidence?</em></p>
+<p>The three claims above concern whether a score means what it says. A fourth question comes after the score exists: how much independent evidence stands behind it. This section rests on one study so far, <a href="./posts/eval-error-bars-outcomes-or-rows.html">Is your eval error bar counting outcomes or rows?</a></p>
+<div class="principles">
+<p><strong>Trace which rows are new executions.</strong> A join, an aggregation or a reshape can copy one outcome into many rows. An interval formula counts rows and cannot tell the difference.</p>
+<p><strong>Name the experimental unit before you read the interval.</strong> The unit is whatever independently generates evidence about the quantity. In the AgentDojo case it is the task, not the joined row.</p>
+<p><strong>Keep weights and independence apart.</strong> Weights say what the mean describes. They do not add observations.</p>
+<p><strong>Analyse paired comparisons as differences.</strong> Two models on the same tasks give paired results. Overlap between two intervals is not a test of the gap.</p>
 </div>
 </section>
 <section id="practices-that-cut-across-all-three" class="level2">

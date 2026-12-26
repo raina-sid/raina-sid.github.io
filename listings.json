@@ -7,5 +7,14 @@
       "/posts/insider-trading-eval-saturated.html",
       "/posts/filtering-tool-outputs-in-inspect.html"
     ]
+  },
+  {
+    "listing": "/index.html",
+    "items": [
+      "/posts/eval-error-bars-outcomes-or-rows.html",
+      "/posts/when-agents-leak-restricted-information.html",
+      "/posts/insider-trading-eval-saturated.html",
+      "/posts/filtering-tool-outputs-in-inspect.html"
+    ]
   }
 ]

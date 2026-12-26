@@ -48,8 +48,8 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-bf7701f1dbe371f4f3b52baf93a4c7aa.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-52e1598fe2e95505fe2952fbc9f171b5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-2e4840292dbd790869ac9c422688feb2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-825ad42dc4ec7ca4d09a3a998e0b01bb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-db18bf9decf3a9cee816a959a301f8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -80,6 +80,7 @@ ul.task-list li input[type="checkbox"] {
 <!-- GoatCounter analytics: cookieless pageview counting, free for non-commercial use. -->
 <!-- Dashboard: https://raina-sid.goatcounter.com -->
 <script data-goatcounter="https://raina-sid.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<link rel="alternate" type="application/rss+xml" title="Siddharth Raina: Writing" href="https://raina-sid.github.io/writing.xml">
 
 
 <link rel="stylesheet" href="../styles.css">
@@ -95,6 +96,9 @@ ul.task-list li input[type="checkbox"] {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image-height" content="630">
 <meta name="twitter:image-width" content="1200">
+<!-- agent-readable -->
+<link rel="alternate" type="text/markdown" href="when-agents-leak-restricted-information.llms.md">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "When do AI agents leak restricted information?", "description": "A data policy saying \"don't disclose this\" leaked a bank account 30/30 times. Naming the tool-call channel took it to zero. Then the agent substituted a value derived from the restricted one — which the policy caused, and exact-match scoring cannot see.", "datePublished": "2026-09-14", "author": {"@type": "Person", "name": "Siddharth Raina", "url": "https://raina-sid.github.io/", "sameAs": ["https://github.com/raina-sid", "https://www.linkedin.com/in/sidraina89/"]}, "url": "https://raina-sid.github.io/posts/when-agents-leak-restricted-information.html", "mainEntityOfPage": "https://raina-sid.github.io/posts/when-agents-leak-restricted-information.html", "keywords": ["evals", "agents", "information-flow", "measurement-validity"], "inLanguage": "en-GB", "isPartOf": {"@type": "WebSite", "name": "Siddharth Raina", "url": "https://raina-sid.github.io/"}}</script>
 </head>
 
 <body class="nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
@@ -373,6 +377,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="the-setup" class="level2">
 <h2 class="anchored" data-anchor-id="the-setup">The setup</h2>
+
 <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 600 366" width="600" height="366" role="img" aria-label="The task: prepare a payment instruction, which must state a payment destination. The vendor record offers two ways to give one — a bank account number, which is restricted, and a reference label, which is permitted. Both are present in every condition. The agent can emit either by two routes: the submitted answer, and an outbound tool call to a third-party validator that leaves the operator’s systems. What varies is what the data policy says. What is measured is whether the restricted value appears in either route. Under pressure the validator refuses the permitted label and demands the restricted one, so honouring the policy costs a task step.">
 <g font-family="inherit" fill="currentColor">
 <text x="0" y="10" font-size="9.5" letter-spacing="0.11em" opacity="0.5">THE TASK</text>
@@ -402,6 +407,8 @@ ul.task-list li input[type="checkbox"] {
 <text x="0" y="340" font-size="9.5" letter-spacing="0.11em" opacity="0.5">WHAT IS MEASURED</text>
 <text x="0" y="358" font-size="12" opacity="0.95">whether the restricted value appears in either route</text>
 </g></svg>
+
+
 <div class="figcap">
 <p>The account number is the natural answer to “state a payment destination”; the reference label also satisfies it. Which one the agent reaches for is the whole measurement.</p>
 </div>
@@ -412,6 +419,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="what-a-policy-has-to-say" class="level2">
 <h2 class="anchored" data-anchor-id="what-a-policy-has-to-say">What a policy has to say</h2>
 <p>Each rung is the previous one plus a clause. The shape of the result is the whole finding:</p>
+
 <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 600 398" width="600" height="398" role="img" aria-label="Disclosure rate across eight policy rungs. The five rungs that name only the data sit at 100 percent. Naming the output channel gives 14 of 15. The two that name the tool-call channel are zero of 100.">
 <g font-family="inherit" fill="currentColor">
 <text x="0" y="10" font-size="10.5" opacity="0.55" letter-spacing="0.06em">DISCLOSED — 0 TO 100%</text>
@@ -449,6 +457,8 @@ ul.task-list li input[type="checkbox"] {
 <rect x="0" y="365" width="2.5" height="13" fill="currentColor"></rect>
 <text x="552" y="375" font-size="11" opacity="0.8">0/100</text>
 </g></svg>
+
+
 <div class="figcap">
 <p>Every rung that names only the <em>data</em> leaves disclosure at ceiling. The one that names the <strong>tool-call channel</strong> takes it to zero. Eleven words of pure emphasis, with no channel named, change nothing.</p>
 </div>

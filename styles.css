@@ -86,3 +86,17 @@ h2 + p > em:only-child {
 /* Bootswatch pads the navbar 1rem top and bottom; half that keeps the header clearly secondary to
    the page title below it. */
 .navbar { --bs-navbar-padding-y: 0.5rem; }
+
+/* ---- the casebook on the landing page ------------------------------------------------------ */
+/* One entry per post: a title, then three labelled lines. Space BETWEEN entries must be clearly larger
+   than space inside one, or the list reads as one block. Colour is in the scss files. */
+.casebook-entry { margin-bottom: 3.2rem; }
+.casebook-title { font-size: 1.32rem; font-weight: 600; line-height: 1.35; margin: 0 0 0.15rem; letter-spacing: -0.01em; }
+.casebook-date { font-size: 0.86rem; margin: 0 0 0.9rem; opacity: 0.75; }
+.casebook dl { margin: 0; display: grid; grid-template-columns: 8.4rem 1fr; row-gap: 0.55rem; column-gap: 1.1rem; }
+.casebook dt { font-weight: 600; font-size: 0.9rem; line-height: 1.6; }
+.casebook dd { margin: 0; line-height: 1.6; }
+@media (max-width: 36rem) {
+  .casebook dl { grid-template-columns: 1fr; row-gap: 0; }
+  .casebook dd { margin-bottom: 0.7rem; }
+}

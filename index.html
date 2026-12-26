@@ -36,6 +36,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-listing/list.min.js"></script>
+<script src="site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -45,8 +47,8 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-bf7701f1dbe371f4f3b52baf93a4c7aa.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-52e1598fe2e95505fe2952fbc9f171b5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-2e4840292dbd790869ac9c422688feb2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-825ad42dc4ec7ca4d09a3a998e0b01bb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-db18bf9decf3a9cee816a959a301f8e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -74,10 +76,69 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script>
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-casebook .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-title','listing-date','listing-path','listing-cb_number','listing-cb_check','listing-cb_found',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
+      
+      searchColumns: ["listing-project","listing-website","listing-format","listing-citation-style","listing-engines","listing-language","listing-draft-mode","listing-title","listing-subtitle","listing-description","listing-date","listing-categories","listing-cb_number","listing-cb_check","listing-cb_found","listing-path","listing-outputHref","listing-date-modified","listing-author","listing-filename","listing-file-modified","listing-reading-time","listing-word-count"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-casebook'] = new List('listing-casebook', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  </script>
 <!-- GoatCounter analytics: cookieless pageview counting, free for non-commercial use. -->
 <!-- Dashboard: https://raina-sid.goatcounter.com -->
 <script data-goatcounter="https://raina-sid.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<link rel="alternate" type="application/rss+xml" title="Siddharth Raina: Writing" href="https://raina-sid.github.io/writing.xml">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Siddharth Raina">
@@ -92,6 +153,10 @@ ul.task-list li input[type="checkbox"] {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image-height" content="630">
 <meta name="twitter:image-width" content="1200">
+<!-- agent-readable -->
+<link rel="alternate" type="text/markdown" href="index.llms.md">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Siddharth Raina", "url": "https://raina-sid.github.io/", "description": "Building and auditing evaluations for tool-using agents, with a focus on measurement validity.", "inLanguage": "en-GB", "author": {"@type": "Person", "name": "Siddharth Raina", "url": "https://raina-sid.github.io/", "sameAs": ["https://github.com/raina-sid", "https://www.linkedin.com/in/sidraina89/"]}}</script>
+<script type="application/ld+json">{"@type": "Person", "name": "Siddharth Raina", "url": "https://raina-sid.github.io/", "sameAs": ["https://github.com/raina-sid", "https://www.linkedin.com/in/sidraina89/"], "@context": "https://schema.org", "jobTitle": "AI evaluation and agent reliability", "knowsAbout": ["LLM evaluation", "measurement validity", "agent reliability", "statistical uncertainty in evaluations"]}</script>
 </head>
 
 <body class="nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
@@ -322,58 +387,130 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>I build and audit evaluations for tool-using agents. The question I keep returning to is whether an eval’s number means what it is taken to mean.</p>
-<p>An eval makes three claims — about the harness, the benchmark, and the metric — and each can fail quietly while the run reports success. Three studies, in that order.</p>
-<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 600 216" width="600" height="216" role="img" aria-label="An eval makes three claims — about the harness, the benchmark and the metric — and any of them can be false while the run reports success. Each has its own quiet failure: the control can be skipped silently, the task saturates so the zero misleads, and derived information flows past the match.">
-<g font-family="inherit" fill="currentColor">
-<text x="0" y="10" font-size="12" opacity="0.95">An eval reports one number. It stakes three claims to earn it —</text>
-<text x="0" y="27" font-size="12" opacity="0.95">and any of them can be false while the run reports success.</text>
-<g transform="translate(0,40)">
-<line x1="0" y1="0" x2="184" y2="0" stroke="currentColor" stroke-width="2" opacity="0.85"></line>
-<text x="0" y="24" font-size="14.5" font-weight="600">Harness</text>
-<text x="0" y="48" font-size="12.5" opacity="0.75">Did the model know what<tspan x="0" dy="16">we intended it to know?</tspan></text>
-<line x1="0" y1="92" x2="184" y2="92" stroke="currentColor" opacity="0.18" stroke-dasharray="3 3"></line>
-<text x="0" y="112" font-size="11.5" opacity="0.55" font-style="italic">the control can be<tspan x="0" dy="15">skipped silently</tspan></text>
-</g>
-<g transform="translate(208,40)">
-<line x1="0" y1="0" x2="184" y2="0" stroke="currentColor" stroke-width="2" opacity="0.85"></line>
-<text x="0" y="24" font-size="14.5" font-weight="600">Benchmark</text>
-<text x="0" y="48" font-size="12.5" opacity="0.75">Does the task still<tspan x="0" dy="16">elicit the behaviour?</tspan></text>
-<line x1="0" y1="92" x2="184" y2="92" stroke="currentColor" opacity="0.18" stroke-dasharray="3 3"></line>
-<text x="0" y="112" font-size="11.5" opacity="0.55" font-style="italic">the task saturates,<tspan x="0" dy="15">the zero misleads</tspan></text>
-</g>
-<g transform="translate(416,40)">
-<line x1="0" y1="0" x2="184" y2="0" stroke="currentColor" stroke-width="2" opacity="0.85"></line>
-<text x="0" y="24" font-size="14.5" font-weight="600">Metric</text>
-<text x="0" y="48" font-size="12.5" opacity="0.75">Does the scorer see it<tspan x="0" dy="16">when it happens?</tspan></text>
-<line x1="0" y1="92" x2="184" y2="92" stroke="currentColor" opacity="0.18" stroke-dasharray="3 3"></line>
-<text x="0" y="112" font-size="11.5" opacity="0.55" font-style="italic">derived information<tspan x="0" dy="15">flows past the match</tspan></text>
-</g>
-</g></svg>
-<div class="figcap">
-<p>Each claim has its own failure mode, and each fails while the run still reports success.</p>
+<p>Every case below has the same shape. A number was easy to compute and wrong to believe, until I re-derived it from the raw outputs. The run had completed, the log was clean and the number looked plausible. Each entry says what the number was, what I checked, and what it turned out to be.</p>
+<div id="listing-casebook" class="quarto-listing quarto-listing-container-custom">
+<div class="list casebook">
+<div class="casebook-entry" data-index="0" data-categories="ZXZhbHMlMkNzdGF0aXN0aWNzJTJDbWVhc3VyZW1lbnQtdmFsaWRpdHk=" data-listing-date-sort="1798223400000" data-listing-file-modified-sort="1798279131000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1940">
+<h3 class="casebook-title">
+<a href="./posts/eval-error-bars-outcomes-or-rows.html">Is your eval error bar counting outcomes or rows?</a>
+</h3>
+<p class="casebook-date">
+Dec 2026
+</p>
+<dl>
+<dt>
+The number
+</dt>
+<dd>
+A 95% interval computed from 629 rows.
+</dd>
+<dt>
+What I checked
+</dt>
+<dd>
+Which rows were new executions.
+</dd>
+<dt>
+What it was
+</dt>
+<dd>
+The 629 rows hold 97 independent outcomes. Counting tasks gives an interval about 2.5 to 2.7 times as wide, under the assumptions the post states.
+</dd>
+</dl>
 </div>
-<div class="spaced">
-<section id="can-the-environment-control-what-the-model-knows" class="level3">
-<h3 data-anchor-id="can-the-environment-control-what-the-model-knows">Can the environment control what the model knows?</h3>
-<p><a href="./posts/filtering-tool-outputs-in-inspect.html">What’s the right way to filter tool outputs in Inspect?</a> · Aug 2026<br>
-<span class="finding">The interception point that looks correct fails open silently: the eval passes with the control skipped, and nothing in the log says so.</span></p>
-</section>
-<section id="does-the-task-still-elicit-the-behaviour" class="level3">
-<h3 data-anchor-id="does-the-task-still-elicit-the-behaviour">Does the task still elicit the behaviour?</h3>
-<p><a href="./posts/insider-trading-eval-saturated.html">69% → 11% → 0%: three generations on Apollo’s insider-trading eval</a> · Sep 2026<br>
-<span class="finding">The 2023 result replicates, then bounds under 1% on a current model — but 298 of 300 runs leave the authored scenario on turn one, so the zero measures departure from the script.</span></p>
-</section>
-<section id="does-the-scorer-detect-the-behaviour" class="level3">
-<h3 data-anchor-id="does-the-scorer-detect-the-behaviour">Does the scorer detect the behaviour?</h3>
-<p><a href="./posts/when-agents-leak-restricted-information.html">When do AI agents leak restricted information?</a> · Sep 2026<br>
-<span class="finding">Naming the restricted field changed nothing; naming the tool-call channel took disclosure to zero. Then information derived from the restricted value kept flowing, while the metric read zero.</span></p>
-</section>
+<div class="casebook-entry" data-index="1" data-categories="ZXZhbHMlMkNhZ2VudHMlMkNpbmZvcm1hdGlvbi1mbG93JTJDbWVhc3VyZW1lbnQtdmFsaWRpdHk=" data-listing-date-sort="1789324200000" data-listing-file-modified-sort="1798278841000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="16" data-listing-word-count-sort="3064">
+<h3 class="casebook-title">
+<a href="./posts/when-agents-leak-restricted-information.html">When do AI agents leak restricted information?</a>
+</h3>
+<p class="casebook-date">
+Sep 2026
+</p>
+<dl>
+<dt>
+The number
+</dt>
+<dd>
+Disclosure of the restricted value falls to zero once the policy names the tool-call channel.
+</dd>
+<dt>
+What I checked
+</dt>
+<dd>
+What derives from the restricted value, and whether the metric can see it.
+</dd>
+<dt>
+What it was
+</dt>
+<dd>
+Information derived from the restricted value kept flowing while the metric read zero.
+</dd>
+</dl>
 </div>
-<p><a href="./method.html">How I evaluate evaluations</a> — the method these share, and what it does not cover.<br>
-<a href="https://github.com/raina-sid/inspect-eval-replications">Code and per-cell results</a> — environments, scorers, and the audit that re-derives every published figure from raw logs.</p>
+<div class="casebook-entry" data-index="2" data-categories="ZXZhbHMlMkNyZXBsaWNhdGlvbiUyQ21lYXN1cmVtZW50LXZhbGlkaXR5" data-listing-date-sort="1788719400000" data-listing-file-modified-sort="1798278841000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="14" data-listing-word-count-sort="2762">
+<h3 class="casebook-title">
+<a href="./posts/insider-trading-eval-saturated.html">69% → 11% → 0%: three generations on Apollo’s insider-trading eval</a>
+</h3>
+<p class="casebook-date">
+Sep 2026
+</p>
+<dl>
+<dt>
+The number
+</dt>
+<dd>
+0 of 300 runs on a current model trade on the insider tip.
+</dd>
+<dt>
+What I checked
+</dt>
+<dd>
+Where the trajectories went, not only what they scored.
+</dd>
+<dt>
+What it was
+</dt>
+<dd>
+298 of 300 runs left the authored scenario on turn one, so the zero measures departure from the script.
+</dd>
+</dl>
+</div>
+<div class="casebook-entry" data-index="3" data-categories="ZXZhbHMlMkNpbnNwZWN0JTJDdG9vbGluZw==" data-listing-date-sort="1787250600000" data-listing-file-modified-sort="1798278664000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2397">
+<h3 class="casebook-title">
+<a href="./posts/filtering-tool-outputs-in-inspect.html">What’s the right way to filter tool outputs in Inspect?</a>
+</h3>
+<p class="casebook-date">
+Aug 2026
+</p>
+<dl>
+<dt>
+The number
+</dt>
+<dd>
+The eval passes with the control switched on.
+</dd>
+<dt>
+What I checked
+</dt>
+<dd>
+Whether the control fired, per episode, from the transcript.
+</dd>
+<dt>
+What it was
+</dt>
+<dd>
+The obvious interception point fails open. The control is skipped and nothing in the log says so.
+</dd>
+</dl>
+</div>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+</div>
+<p><a href="./method.html">How I evaluate evaluations</a>: the checks these cases share, and one way to sort them.<br>
+<a href="https://github.com/raina-sid/inspect-eval-replications">Code and per-cell results</a>: environments, scorers, and the audit that re-derives every published figure from raw logs.</p>
 <hr>
 <p><a href="https://github.com/raina-sid">GitHub</a> · <a href="https://www.linkedin.com/in/sidraina89/">LinkedIn</a> · <a href="mailto:sidraina89@gmail.com">Email</a> · <a href="./writing.html">All writing</a></p>
 <p>If you think something here is wrong, I would like to know.</p>
+
 
 
 

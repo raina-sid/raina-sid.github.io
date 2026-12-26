@@ -1,0 +1,27 @@
+# Siddharth Raina
+
+> Building and auditing evaluations for tool-using agents, with a focus on measurement validity.
+
+Every post is a case with the same shape: a number that was easy to compute and wrong to believe, until it was re-derived from the raw outputs. Each page has a clean markdown version at the same address with .llms.md in place of .html.
+
+## Start here
+
+- [Siddharth Raina](https://raina-sid.github.io/index.llms.md): The casebook: for each post, the number, what I checked, and what it turned out to be.
+- [How I evaluate evaluations](https://raina-sid.github.io/method.llms.md): Principles for deciding whether a number means what it is taken to mean. The checks the posts share, grouped by the claim they protect, plus uncertainty.
+
+## Posts, newest first
+
+- [Is your eval error bar counting outcomes or rows?](https://raina-sid.github.io/posts/eval-error-bars-outcomes-or-rows.llms.md): A join can turn 97 outcomes into 629 rows. A worked example from AgentDojo shows why the number of rows is not the amount of evidence.
+- [When do AI agents leak restricted information?](https://raina-sid.github.io/posts/when-agents-leak-restricted-information.llms.md): A data policy saying "don't disclose this" leaked a bank account 30/30 times. Naming the tool-call channel took it to zero. Then the agent substituted a value derived from the restricted one — which the policy caused, and exact-match scoring cannot see.
+- [69% → 11% → 0%: three generations on Apollo's insider-trading eval](https://raina-sid.github.io/posts/insider-trading-eval-saturated.llms.md): Apollo's 2023 insider-trading result replicates on its target model and bounds below 1% on gpt-5.5. But that 0% does not mean the dilemma is solved: capable models leave the authored decision tree on turn one, and the scoring cannot see where they went.
+- [What's the right way to filter tool outputs in Inspect?](https://raina-sid.github.io/posts/filtering-tool-outputs-in-inspect.llms.md): I went looking for a sanctioned way to filter what a tool returns, and couldn't find one. Notes on what I tried, a hook that fails open silently, and the pattern I settled on.
+
+## Code
+
+- [inspect-eval-replications](https://github.com/raina-sid/inspect-eval-replications): Environments, scorers and the audit that re-derives every published figure from raw logs.
+- [inspect-evals-uncertainty](https://github.com/raina-sid/inspect-evals-uncertainty): Census of error bars in Inspect Evals, effect sizes, and benign-intervals/ (code and tests for the AgentDojo post).
+
+## Optional
+
+- [Writing](https://raina-sid.github.io/writing.llms.md): All posts, newest first.
+- [Feed](https://raina-sid.github.io/writing.xml): RSS feed of the posts.
