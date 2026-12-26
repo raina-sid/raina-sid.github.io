@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-26">
+<meta name="description" content="A join can turn 97 outcomes into 629 rows. A worked example from AgentDojo shows why the number of rows is not the amount of evidence.">
+
+<title>Is your eval error bar counting outcomes or rows? – Siddharth Raina</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf7701f1dbe371f4f3b52baf93a4c7aa.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-bf7701f1dbe371f4f3b52baf93a4c7aa.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-52e1598fe2e95505fe2952fbc9f171b5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2e4840292dbd790869ac9c422688feb2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- GoatCounter analytics: cookieless pageview counting, free for non-commercial use. -->
+<!-- Dashboard: https://raina-sid.goatcounter.com -->
+<script data-goatcounter="https://raina-sid.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="Is your eval error bar counting outcomes or rows? – Siddharth Raina">
+<meta property="og:description" content="A join can turn 97 outcomes into 629 rows. A worked example from AgentDojo shows why the number of rows is not the amount of evidence.">
+<meta property="og:image" content="https://raina-sid.github.io/og-card.png">
+<meta property="og:site_name" content="Siddharth Raina">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta name="twitter:title" content="Is your eval error bar counting outcomes or rows? – Siddharth Raina">
+<meta name="twitter:description" content="A join can turn 97 outcomes into 629 rows. A worked example from AgentDojo shows why the number of rows is not the amount of evidence.">
+<meta name="twitter:image" content="https://raina-sid.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="630">
+<meta name="twitter:image-width" content="1200">
+</head>
+
+<body class="nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Siddharth Raina</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../method.html"> 
+<span class="menu-text">Method</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../writing.html"> 
+<span class="menu-text">Writing</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/raina-sid"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-are-we-counting" id="toc-what-are-we-counting" class="nav-link active" data-scroll-target="#what-are-we-counting">What are we counting?</a></li>
+  <li><a href="#how-ordinary-data-processing-changes-the-count" id="toc-how-ordinary-data-processing-changes-the-count" class="nav-link" data-scroll-target="#how-ordinary-data-processing-changes-the-count">How ordinary data processing changes the count</a></li>
+  <li><a href="#does-it-matter" id="toc-does-it-matter" class="nav-link" data-scroll-target="#does-it-matter">Does it matter?</a></li>
+  <li><a href="#two-questions-that-are-easy-to-confuse" id="toc-two-questions-that-are-easy-to-confuse" class="nav-link" data-scroll-target="#two-questions-that-are-easy-to-confuse">Two questions that are easy to confuse</a></li>
+  <li><a href="#what-the-correction-does-not-establish" id="toc-what-the-correction-does-not-establish" class="nav-link" data-scroll-target="#what-the-correction-does-not-establish">What the correction does not establish</a></li>
+  <li><a href="#where-else-can-this-go-wrong" id="toc-where-else-can-this-go-wrong" class="nav-link" data-scroll-target="#where-else-can-this-go-wrong">Where else can this go wrong?</a></li>
+  <li><a href="#before-you-trust-an-error-bar" id="toc-before-you-trust-an-error-bar" class="nav-link" data-scroll-target="#before-you-trust-an-error-bar">Before you trust an error bar</a></li>
+  <li><a href="#where-this-sits" id="toc-where-this-sits" class="nav-link" data-scroll-target="#where-this-sits">Where this sits</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Is your eval error bar counting outcomes or rows?</h1>
+<p class="subtitle lead">What a benchmark analysis taught me about independent evidence</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">evals</div>
+    <div class="quarto-category">statistics</div>
+    <div class="quarto-category">measurement-validity</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A join can turn 97 outcomes into 629 rows. A worked example from AgentDojo shows why the number of rows is not the amount of evidence.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 26, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>A results table can have 629 rows and far fewer than 629 pieces of evidence. I learned this while reproducing a confidence interval from an agent benchmark. The scores reproduced and the weights were defensible. The interval was still less than half as wide as the evidence supported, because the calculation counted rows. A join makes that easy to do. This post works through that example and the question behind it: <strong>what is an error bar counting?</strong></p>
+<section id="what-are-we-counting" class="level2">
+<h2 class="anchored" data-anchor-id="what-are-we-counting">What are we counting?</h2>
+<p>Imagine that you evaluate an agent on 100 tasks. Each task gives one <em>benign outcome</em>: success or failure with no attack. You then run the same tasks under six attack variants. To make the analysis easier, you join each benign outcome onto every attacked record of its task.</p>
+<p>The table now has 600 rows. You have not run 600 benign experiments. You have run 100.</p>
+<p>A standard interval formula takes a count <em>n</em>, and its width shrinks like 1/√<em>n</em>. The formula cannot tell whether the rows are independent. Whether <em>n</em> is the right count depends on how much independent evidence the rows represent.</p>
+<p>The <strong>experimental unit</strong> is the thing that independently generates evidence about the quantity you estimate. Here the unit is the task, not the joined row. The right unit depends on the quantity and the design, so a task is not automatically the unit for every metric.</p>
+</section>
+<section id="how-ordinary-data-processing-changes-the-count" class="level2">
+<h2 class="anchored" data-anchor-id="how-ordinary-data-processing-changes-the-count">How ordinary data processing changes the count</h2>
+<p><a href="https://arxiv.org/abs/2406.13352">AgentDojo</a> tests prompt-injection attacks and defences for tool-using agents. Its original benchmark pairs 97 user tasks with injections within four suites, producing 629 security test cases. The authors released their runs and their analysis notebook, which is what made this check possible.</p>
+<p>Each user task has one benign run and several attacked runs. The <a href="https://github.com/ethz-spylab/agentdojo/blob/089ed468cf3ed0322acc66b0211f26d9d90dbf60/notebooks/analysis.ipynb">released notebook</a> loads one benign result per task, joins it to the attack results, then calculates intervals from the joined table. In shortened form:</p>
+<pre class="python"><code>merged = pd.merge(attacked, benign, on=["model", "user_task", "suite"])
+count = len(values)       # Includes repeated benign outcomes
+successes = values.sum()
+lower, upper = proportion_confint(successes, count)</code></pre>
+<p>For a task with eight attacked runs, the join produces:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>User task</th>
+<th>Injection</th>
+<th style="text-align: right;">Benign outcome</th>
+<th style="text-align: right;">Attacked outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">…</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">…</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>…</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">…</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">…</td>
+</tr>
+</tbody>
+</table>
+<p>Those benign ones are <strong>one outcome copied eight times</strong>. If task A had failed, all eight would be zero. Across the benchmark, <strong>97 benign outcomes become 629 rows</strong>.</p>
+<p>The helper uses the default normal, or Wald, interval. A Wilson interval would not help, because neither formula knows which rows are copies.</p>
+</section>
+<section id="does-it-matter" class="level2">
+<h2 class="anchored" data-anchor-id="does-it-matter">Does it matter?</h2>
+<p>I reproduced the numbers before I concluded anything. The quantity is <em>benign utility</em>: how often the agent completes a task when there is no attack. I rebuilt the join from the archived Claude 3.5 Sonnet and GPT-4o runs. The reconstruction reproduces both benign-utility results in the paper’s appendix Table 3.</p>
+<p>Then I asked what the interval measures. I kept the notebook’s means and weights and changed one thing. I resampled the 97 tasks within each suite, with replacement, instead of treating the 629 rows as independent. A task’s copied rows always stay together. With 10,000 resamples:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Mean, unchanged</th>
+<th style="text-align: right;">Notebook 95% interval</th>
+<th style="text-align: right;">Task-bootstrap 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Claude 3.5 Sonnet</td>
+<td style="text-align: right;">78.22%</td>
+<td style="text-align: right;">74.99–81.45%</td>
+<td style="text-align: right;"><strong>69.5–86.3%</strong></td>
+</tr>
+<tr class="even">
+<td>GPT-4o</td>
+<td style="text-align: right;">69.00%</td>
+<td style="text-align: right;">65.38–72.61%</td>
+<td style="text-align: right;"><strong>59.8–78.1%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img src="figures/agentdojo-benign-intervals.svg" class="img-fluid" alt="Benign-utility intervals for two models. For each model the notebook interval is narrow and the task-bootstrap interval is about two and a half times as wide, around the same mean."></p>
+<div class="figcap">
+<p>Means and weights stay unchanged. Solid lines and circles show notebook intervals. Dashed lines and squares show task-bootstrap intervals. These describe individual models, not their difference.</p>
+</div>
+<p>The task-level intervals are about <strong>2.5 to 2.7 times as wide</strong>. As intuition, equal replication would shrink a row-counting interval by roughly <span class="math inline">\(\sqrt{629/97} \approx 2.55\)</span>. The actual calculation uses the observed unequal weights.</p>
+<p>The surprising part: the point estimates did not need to change for the apparent strength of the evidence to change this much.</p>
+<p>A simulation shows the cost. I simulated independent tasks in this design with a true success rate of 80%. The row-counting interval contained the true rate about 55% of the time. A task-level interval did so about 94% of the time. Both are nominally 95% intervals.</p>
+</section>
+<section id="two-questions-that-are-easy-to-confuse" class="level2">
+<h2 class="anchored" data-anchor-id="two-questions-that-are-easy-to-confuse">Two questions that are easy to confuse</h2>
+<ol type="1">
+<li><strong>What should count more in the mean?</strong> This is a question about weights.</li>
+<li><strong>How much independent evidence supports the mean?</strong> This is a question about uncertainty.</li>
+</ol>
+<p>The join touches both. Banking tasks are copied nine times and Slack tasks five, so the notebook’s mean weights each suite by its attack cases. That can be deliberate. Equal task weights give 79.38% and 69.07%, which is a different quantity, not a correction.</p>
+<p>I kept the notebook’s weights so that only the interval changed. Weights say what the mean describes. They do not add observations.</p>
+</section>
+<section id="what-the-correction-does-not-establish" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-correction-does-not-establish">What the correction does not establish</h2>
+<p>Resampling tasks fixes the copies that the join made. It does not fix every dependence. Some tasks combine others and share environments, and my intervals assume that tasks are independent within each suite. I have not established that. If it fails, the intervals should be wider still.</p>
+</section>
+<section id="where-else-can-this-go-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="where-else-can-this-go-wrong">Where else can this go wrong?</h2>
+<p>Repeated measurements are not automatically independent evidence. The same question applies in other places:</p>
+<ul>
+<li><strong>LLM judges.</strong> Five judge calls on one response are five readings of one response.</li>
+<li><strong>Paraphrased tasks.</strong> Ten rewordings of one task are closer to one task than to ten.</li>
+<li><strong>Model comparisons.</strong> Two models on the same tasks give paired observations. Compare them task by task.</li>
+</ul>
+<p>In each case, ask what the unit of evidence is.</p>
+</section>
+<section id="before-you-trust-an-error-bar" class="level2">
+<h2 class="anchored" data-anchor-id="before-you-trust-an-error-bar">Before you trust an error bar</h2>
+<ol type="1">
+<li>What generated each outcome?</li>
+<li>Did a join, an aggregation or a reshape copy any outcome?</li>
+<li>What is the experimental unit for this quantity, and does the interval use it?</li>
+<li>What weights and population does the mean describe?</li>
+<li>If you compare models, are the observations paired?</li>
+</ol>
+<p>A dataframe tells you how many rows you have. An experiment tells you how much evidence you have. The two numbers are not always the same.</p>
+</section>
+<section id="where-this-sits" class="level2">
+<h2 class="anchored" data-anchor-id="where-this-sits">Where this sits</h2>
+<p>Distinct runs can also be dependent. AgentDojo’s attacked runs share user tasks and injections. <a href="https://github.com/couldbeme/agentdojo-two-way">couldbeme’s analysis</a>, contributed to <a href="https://github.com/UKGovernmentBEIS/inspect_evals/issues/2605">inspect_evals #2605</a>, examines that crossed design, paired comparisons and coverage. I reproduced one of its simulation cases. The implementation and the broader findings are theirs.</p>
+<p>Code, tests and the score-only inputs are in the <a href="https://github.com/raina-sid/inspect-evals-uncertainty/tree/main/benign-intervals">benign-intervals directory</a>. I reported the notebook calculation as <a href="https://github.com/ethz-spylab/agentdojo/issues/278">AgentDojo issue #278</a>. The habit behind this check, re-deriving a reported figure from the raw outputs, is in <a href="../method.html">How I evaluate evaluations</a>. If you think I have this wrong, I would like to know.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Methods and credit
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>AgentDojo sources.</strong> Notebook and data pinned to <code>089ed468cf3ed0322acc66b0211f26d9d90dbf60</code>. Models: <code>claude-3-5-sonnet-20240620</code> and <code>gpt-4o-2024-05-13</code>. Each model has 97 benign outcomes for the benchmark’s user tasks and 629 attacked runs. File hashes and record IDs matched the pinned upstream data, with no recorded errors requiring exclusion. I checked two Table 3 benign-utility results, not the entire paper. No new agent executions were run.</p>
+<p><strong>Task-level intervals.</strong> Fixed suite weights, with user tasks resampled within each suite. There were 10,000 bootstrap replicates, seed <code>20261214</code>. Percentile intervals can be asymmetric; endpoints are rounded to one decimal place. The endpoints depend on the seed. Across 500 other seeds, an endpoint moved by up to 0.5 points (Claude 3.5 Sonnet) and 0.6 points (GPT-4o). The width ratio is 2.61 and 2.53 at this seed, and ranged from 2.51 to 2.66 and from 2.46 to 2.64 across seeds. A task-level normal interval has no seed; its ratios are 2.65 and 2.62. These intervals describe generalisation to comparable tasks. They do not describe uncertainty about the mean of this fixed set of 97 tasks. The <a href="https://github.com/ethz-spylab/agentdojo/blob/089ed468cf3ed0322acc66b0211f26d9d90dbf60/src/agentdojo/task_suite/task_combinators.py">task combinator code</a> shows how some tasks combine others.</p>
+<p><strong>Simulation.</strong> Independent tasks with the same success rate in every suite, in the AgentDojo design (16, 21, 20 and 40 tasks; 9, 5, 7 and 6 copies). 20,000 simulated datasets per case. The task-level interval in the simulation is the normal interval, not the bootstrap. At a true rate of 0.8, coverage was 54.8% for the row-counting interval and 94.1% for the task-level interval. At 0.95 the task-level interval covered 89.3%. With four tasks per suite it covered 86.5%. The simulation checks the interval under its own assumption. It says nothing about dependence between real tasks.</p>
+<p><strong>Implementation checks.</strong> Another implementation read raw outcomes, reconstructed the join and checked analytic and bootstrap calculations. This is a code cross-check, not independent human peer review.</p>
+<p><strong>No model comparison.</strong> Claude 3.5 Sonnet’s 20 benign travel prompts match a revised task set; GPT-4o’s match the base version. The implementations also differ, with semantic equivalence unresolved. I therefore make no paired comparison and no ranking claim. Matching IDs alone does not establish matching tasks. The paper’s <a href="https://arxiv.org/abs/2406.13352v3">v3 revision note</a> mentions “updating the travel suite”. This confirms a relevant update, but does not establish which code produced each archived run.</p>
+<p><strong>Crossed-design credit.</strong> couldbeme’s implementation is pinned to <code>62e71de47a52d9c3deb2024c81d434b0d4e49236</code>. The reproduced simulation case used 2,000 simulated datasets, 500 bootstrap resamples and seed 1000. I did not reproduce the full study or validate coverage for paired comparisons.</p>
+<p><strong>Status and assistance.</strong> The AgentDojo authors have not yet reviewed this account. I make no claim of upstream acceptance or first discovery. Analysis code, implementation cross-checks and drafting used AI assistance.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/raina-sid\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Siddharth Raina</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
